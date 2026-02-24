@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bf2mi3y3fjlhc"]
+
+[ext_resource type="PackedScene" uid="uid://c1psqjawr2n7p" path="res://scenes/deck.tscn" id="1_02ppr"]
+[ext_resource type="Script" uid="uid://dt4lj71mdmq55" path="res://scripts/table.gd" id="1_eotx8"]
+
+[node name="Table" type="Node2D" unique_id=28138863]
+script = ExtResource("1_eotx8")
+
+[node name="Deck" parent="." unique_id=1379564552 instance=ExtResource("1_02ppr")]
