@@ -1,9 +1,27 @@
 class_name HandEvaluator
 
-static func evaluate_hand(cards: Array) -> String:
-	# -------------------------------------
-	#Count how many times each rank appears
-	# -------------------------------------
+# --------------------------------------------------
+# HAND RANK VALUES
+# --------------------------------------------------
+const HAND_RANKS = {
+	"High Card": 0,
+	"Pair": 1,
+	"Two Pair": 2,
+	"Three of a Kind": 3,
+	"Straight": 4,
+	"Flush": 5,
+	"Full House": 6,
+	"Four of a Kind": 7,
+	"Straight Flush": 8
+}
+
+# --------------------------------------------------
+# MAIN FUNCTION
+# --------------------------------------------------
+static func evaluate_hand(cards: Array) -> Dictionary:
+	# -------------------------
+	# Count ranks
+	# -------------------------
 	var rank_counts = {}
 
 	for card in cards:
@@ -12,18 +30,18 @@ static func evaluate_hand(cards: Array) -> String:
 		else:
 			rank_counts[card.rank] = 1
 
-	# -----------------------------------------
-	# Extract and sort ranks
-	# -----------------------------------------
+	# -------------------------
+	# Get sorted ranks
+	# -------------------------
 	var ranks = []
 	for card in cards:
 		ranks.append(card.rank)
 
 	ranks.sort()
 
-	# -----------------------------------------
-	# Check for Flush
-	# -----------------------------------------
+	# -------------------------
+	# Check flush
+	# -------------------------
 	var is_flush = true
 	var first_suit = cards[0].suit
 
@@ -32,9 +50,9 @@ static func evaluate_hand(cards: Array) -> String:
 			is_flush = false
 			break
 
-	# -----------------------------------------
-	# Check for Straight
-	# -----------------------------------------
+	# -------------------------
+	# Check straight
+	# -------------------------
 	var is_straight = true
 
 	for i in range(1, ranks.size()):
@@ -42,14 +60,13 @@ static func evaluate_hand(cards: Array) -> String:
 			is_straight = false
 			break
 
-	# Special Case: Ace-low straight (A,2,3,4,5)
-	# After sorting, this looks like: [2,3,4,5,14]
+	# Ace-low straight (A,2,3,4,5)
 	if ranks == [2, 3, 4, 5, 14]:
 		is_straight = true
 
-	# -----------------------------------------
-	# Analyze duplicate patterns
-	# -----------------------------------------
+	# -------------------------
+	# Count patterns
+	# -------------------------
 	var pairs = 0
 	var three_of_kind = false
 	var four_of_kind = false
@@ -62,41 +79,41 @@ static func evaluate_hand(cards: Array) -> String:
 		elif count == 2:
 			pairs += 1
 
-	# -----------------------------------------
-	# Evaluate in Correct Poker Priority
-	# -----------------------------------------
-
-	# 1. Straight Flush
+	# -------------------------
+	# Determine hand (priority order)
+	# -------------------------
 	if is_straight and is_flush:
-		return "Straight Flush"
+		return make_result("Straight Flush")
 
-	# 2. Four of a Kind
 	if four_of_kind:
-		return "Four of a Kind"
+		return make_result("Four of a Kind")
 
-	# 3. Full House (3 + 2)
 	if three_of_kind and pairs == 1:
-		return "Full House"
+		return make_result("Full House")
 
-	# 4. Flush
 	if is_flush:
-		return "Flush"
+		return make_result("Flush")
 
-	# 5. Straight
 	if is_straight:
-		return "Straight"
+		return make_result("Straight")
 
-	# 6. Three of a Kind
 	if three_of_kind:
-		return "Three of a Kind"
+		return make_result("Three of a Kind")
 
-	# 7. Two Pair
 	if pairs == 2:
-		return "Two Pair"
+		return make_result("Two Pair")
 
-	# 8. One Pair
 	if pairs == 1:
-		return "Pair"
+		return make_result("Pair")
 
-	# 9. High Card
-	return "High Card"
+	return make_result("High Card")
+
+
+# --------------------------------------------------
+# HELPER: CREATE RESULT OBJECT
+# --------------------------------------------------
+static func make_result(name: String) -> Dictionary:
+	return {
+		"name": name,
+		"rank_value": HAND_RANKS[name]
+	}

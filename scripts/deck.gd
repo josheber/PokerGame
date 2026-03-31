@@ -1,3 +1,4 @@
+class_name Deck
 extends Node
 
 const CardScene = preload("res://scenes/Card.tscn")
