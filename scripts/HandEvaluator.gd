@@ -19,29 +19,22 @@ const HAND_RANKS = {
 # MAIN FUNCTION
 # --------------------------------------------------
 static func evaluate_hand(cards: Array) -> Dictionary:
-	# -------------------------
-	# Count ranks
-	# -------------------------
 	var rank_counts = {}
 
+	# Count ranks
 	for card in cards:
-		if rank_counts.has(card.rank):
-			rank_counts[card.rank] += 1
-		else:
-			rank_counts[card.rank] = 1
+		rank_counts[card.rank] = rank_counts.get(card.rank, 0) + 1
 
-	# -------------------------
-	# Get sorted ranks
-	# -------------------------
+	# Collect ranks
 	var ranks = []
 	for card in cards:
 		ranks.append(card.rank)
 
 	ranks.sort()
 
-	# -------------------------
-	# Check flush
-	# -------------------------
+	# --------------------------------------------------
+	# Check Flush
+	# --------------------------------------------------
 	var is_flush = true
 	var first_suit = cards[0].suit
 
@@ -50,9 +43,9 @@ static func evaluate_hand(cards: Array) -> Dictionary:
 			is_flush = false
 			break
 
-	# -------------------------
-	# Check straight
-	# -------------------------
+	# --------------------------------------------------
+	# Check Straight
+	# --------------------------------------------------
 	var is_straight = true
 
 	for i in range(1, ranks.size()):
@@ -64,56 +57,82 @@ static func evaluate_hand(cards: Array) -> Dictionary:
 	if ranks == [2, 3, 4, 5, 14]:
 		is_straight = true
 
-	# -------------------------
+	# --------------------------------------------------
+	# Sort ranks by frequency, then value
+	# --------------------------------------------------
+	var sorted_ranks = rank_counts.keys()
+
+	sorted_ranks.sort_custom(func(a, b):
+		if rank_counts[a] == rank_counts[b]:
+			return b - a
+		return rank_counts[b] - rank_counts[a]
+	)
+
+	# --------------------------------------------------
 	# Count patterns
-	# -------------------------
+	# --------------------------------------------------
 	var pairs = 0
-	var three_of_kind = false
-	var four_of_kind = false
+	var three = false
+	var four = false
 
 	for count in rank_counts.values():
 		if count == 4:
-			four_of_kind = true
+			four = true
 		elif count == 3:
-			three_of_kind = true
+			three = true
 		elif count == 2:
 			pairs += 1
 
-	# -------------------------
-	# Determine hand (priority order)
-	# -------------------------
+	# --------------------------------------------------
+	# HAND DETECTION (with tiebreakers)
+	# --------------------------------------------------
+
+	# Straight Flush
 	if is_straight and is_flush:
-		return make_result("Straight Flush")
+		return make_result("Straight Flush", [ranks.max()])
 
-	if four_of_kind:
-		return make_result("Four of a Kind")
+	# Four of a Kind
+	if four:
+		return make_result("Four of a Kind", sorted_ranks)
 
-	if three_of_kind and pairs == 1:
-		return make_result("Full House")
+	# Full House
+	if three and pairs == 1:
+		return make_result("Full House", sorted_ranks)
 
+	# Flush
 	if is_flush:
-		return make_result("Flush")
+		var sorted_desc = ranks.duplicate()
+		sorted_desc.reverse()
+		return make_result("Flush", sorted_desc)
 
+	# Straight
 	if is_straight:
-		return make_result("Straight")
+		return make_result("Straight", [ranks.max()])
 
-	if three_of_kind:
-		return make_result("Three of a Kind")
+	# Three of a Kind
+	if three:
+		return make_result("Three of a Kind", sorted_ranks)
 
+	# Two Pair
 	if pairs == 2:
-		return make_result("Two Pair")
+		return make_result("Two Pair", sorted_ranks)
 
+	# Pair
 	if pairs == 1:
-		return make_result("Pair")
+		return make_result("Pair", sorted_ranks)
 
-	return make_result("High Card")
+	# High Card
+	var sorted_desc = ranks.duplicate()
+	sorted_desc.reverse()
+	return make_result("High Card", sorted_desc)
 
 
 # --------------------------------------------------
-# HELPER: CREATE RESULT OBJECT
+# HELPER FUNCTION
 # --------------------------------------------------
-static func make_result(name: String) -> Dictionary:
+static func make_result(name: String, tiebreakers: Array) -> Dictionary:
 	return {
 		"name": name,
-		"rank_value": HAND_RANKS[name]
+		"rank_value": HAND_RANKS[name],
+		"tiebreakers": tiebreakers
 	}

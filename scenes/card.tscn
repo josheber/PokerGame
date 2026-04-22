@@ -2,18 +2,32 @@
 
 [ext_resource type="Script" uid="uid://bffojpqmansc7" path="res://scripts/card.gd" id="1_d81rb"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d81rb"]
+bg_color = Color(0.87186015, 0.87186027, 0.87186, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="Card" type="Control" unique_id=276142229]
+custom_minimum_size = Vector2(100, 140)
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_d81rb")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=1436308972]
+[node name="Panel" type="Panel" parent="." unique_id=1830524300]
 custom_minimum_size = Vector2(120, 180)
-layout_mode = 0
-offset_left = -60.0
-offset_top = -90.0
-offset_right = 60.0
-offset_bottom = 90.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -10.0
+offset_top = -20.0
+offset_right = 10.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_d81rb")
 
 [node name="Label" type="Label" parent="." unique_id=309915725]
 layout_mode = 1

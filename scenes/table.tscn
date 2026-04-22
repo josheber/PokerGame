@@ -1,9 +1,42 @@
 [gd_scene format=3 uid="uid://bf2mi3y3fjlhc"]
 
-[ext_resource type="PackedScene" uid="uid://c1psqjawr2n7p" path="res://scenes/deck.tscn" id="1_02ppr"]
 [ext_resource type="Script" uid="uid://dt4lj71mdmq55" path="res://scripts/table.gd" id="1_eotx8"]
 
-[node name="Table" type="Node2D" unique_id=28138863]
+[node name="Table" type="Control" unique_id=753940543]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_eotx8")
 
-[node name="Deck" parent="." unique_id=1379564552 instance=ExtResource("1_02ppr")]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=46944114]
+
+[node name="ConfirmButton" type="Button" parent="CanvasLayer" unique_id=1659810218]
+offset_right = 8.0
+offset_bottom = 8.0
+text = "Confirm / Draw"
+
+[node name="PlayerHand" type="HBoxContainer" parent="." unique_id=1243029327]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.6
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="HouseHand" type="HBoxContainer" parent="." unique_id=1041858084]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.4
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[connection signal="pressed" from="CanvasLayer/ConfirmButton" to="." method="_on_confirm_button_pressed"]
