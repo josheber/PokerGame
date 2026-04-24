@@ -82,13 +82,12 @@ func deal_hands():
 # --------------------------------------------------
 func render_hand(hand: Array, container: Node):
 	for child in container.get_children():
-		child.queue_free()
+		container.remove_child(child)
 
 	for card in hand:
 		container.add_child(card)
 
-		
-		if !card.card_pressed.is_connected(_on_player_card_pressed):
+		if not card.card_pressed.is_connected(_on_player_card_pressed):
 			card.card_pressed.connect(_on_player_card_pressed)
 
 
@@ -123,12 +122,18 @@ func confirm_selection():
 
 	current_state = GameState.RESOLVE
 
-	
+	print("\n--- DRAW RESOLUTION ---")
+
+	# Step 1: Replace player cards
 	player_draw()
 
-	
+	# Step 2: Replace house cards
 	house_draw()
 
+	# Step 3: Wait so player can SEE final hands
+	await get_tree().create_timer(1.5).timeout
+
+	# Step 4: Showdown AFTER delay
 	current_state = GameState.SHOWDOWN
 	showdown()
 
@@ -152,7 +157,6 @@ func player_draw():
 	selected_cards.clear()
 
 	render_hand(player_hand, player_hand_ui)
-
 
 # --------------------------------------------------
 # HOUSE DRAW

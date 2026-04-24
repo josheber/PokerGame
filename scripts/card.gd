@@ -4,7 +4,7 @@ extends Control
 signal card_pressed(card)
 
 @onready var label: Label = $Label
-@onready var bg = $ColorRect
+@onready var bg = $Panel
 
 enum Suit { HEARTS, DIAMONDS, CLUBS, SPADES }
 
@@ -30,7 +30,15 @@ func _ready():
 func setup_visual():
 	
 	if bg:
-		bg.color = Color(0.95, 0.95, 0.95)
+		var style = StyleBoxFlat.new()
+		style.bg_color = Color(0.95, 0.95, 0.95)
+
+		style.corner_radius_top_left = 8
+		style.corner_radius_top_right = 8
+		style.corner_radius_bottom_left = 8
+		style.corner_radius_bottom_right = 8
+
+		bg.add_theme_stylebox_override("panel", style)
 
 	# text styling
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -58,6 +66,7 @@ func get_card_name() -> String:
 # --------------------------------------------------
 func _gui_input(event):
 	if event is InputEventMouseButton and event.pressed:
+		print("Card clicked!")
 		card_pressed.emit(self)
 
 
